@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title> 1MILL SHOP - ร้านรองเท้ามือสองคุณภาพดี</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --glass: rgba(255,255,255,0.08); --glass-strong: rgba(255,255,255,0.14); }
+    body { font-family: "Kanit", system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"; }
+    .glass { background: var(--glass); backdrop-filter: blur(10px); }
+    .glass-strong { background: var(--glass-strong); backdrop-filter: blur(14px); }
+    .fade-in { animation: fade-in 0.4s ease-out both; }
+    @keyframes fade-in { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+    .slide-up { animation: slide-up 0.35s ease both; }
+    @keyframes slide-up { from{transform:translateY(16px); opacity:0} to{transform:translateY(0); opacity:1} }
+    .slide-left { animation: slide-left 0.35s ease both; }
+    @keyframes slide-left { from{transform:translateX(24px); opacity:0} to{transform:translateX(0); opacity:1} }
+    .shine { position:relative; overflow:hidden }
+    .shine::after{ content:""; position:absolute; inset:-200% -50%; background:linear-gradient(120deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%); transform:rotate(12deg); animation:shine 6s ease-in-out infinite; }
+    .badge { background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08)); }
+    .radio-card input:checked + label { border-color: rgb(59 130 246); box-shadow: 0 0 0 4px rgba(59,130,246,0.15); }
+    #toast { position: fixed; left: 1rem; bottom: 1rem; z-index: 60; }
+    .img-cover { object-fit: cover; width: 100%; height: 7.5rem; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900 text-white">
+  <!-- Header -->
+  <header class="container mx-auto px-6 py-6">
+    <div class="glass rounded-2xl border border-white/10 p-4 md:p-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Logo -->
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-fuchsia-500 to-indigo-500 grid place-items-center shine">
+          <svg viewBox="0 0 64 64" class="w-7 h-7 text-white">
+            <path fill="currentColor" d="M10 40c3-8 10-10 16-8l8 3c5 2 12 2 17-1l3 6c2 4 0 9-4 11-9 4-29 4-37-1-4-3-5-7-3-10z"/>
+            <circle cx="22" cy="47" r="4" fill="white"/>
+            <circle cx="46" cy="47" r="4" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-wide">N!CE SHOP</h1>
+          <p class="text-white/70 text-sm">รองเท้ามือสองคัดสถาพดี • มีสินค้าให้เลือก 20 ชิ้น</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="logoutBtn" class="hidden md:inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/10 rounded-xl px-4 py-2 transition">
+          <span>ออกจากระบบ</span>
+        </button>
+        <button id="cartBtn" class="relative inline-flex items-center gap-3 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 rounded-xl px-4 py-2 transition">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 text-white"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4a2 2 0 0 0 0-4m10 0a2 2 0 1 0 0 4a2 2 0 0 0 0-4M7.2 14h9.65a2 2 0 0 0 1.94-1.55l1.21-5.43A1 1 0 0 0 19 5H6.22L5.88 3.65A2 2 0 0 0 4 2H2v2h2l3.6 12.59A2 2 0 0 0 9.5 18H19v-2H9.5z"/></svg>
+          <span>ตะกร้า</span>
+          <span id="cartCount" class="absolute -top-2 -right-2 bg-white text-slate-900 text-xs font-bold rounded-full px-2 py-0.5">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Products -->
+  <main class="container mx-auto px-6 pb-24">
+    <section class="mt-2">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl md:text-2xl font-semibold">รองเท้าผ้าใบที่แนะนำ</h2>
+        <span class="badge text-xs md:text-sm px-3 py-1.5 rounded-full border border-white/10 text-white/90">คลิกเพิ่มลงตะกร้าได้เลย</span>
+      </div>
+      <div id="productGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+    </section>
+  </main>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full sm:w-[420px] translate-x-full transition-transform duration-300 z-40">
+    <div class="h-full glass-strong border-l border-white/10 shadow-xl flex flex-col">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <h3 class="text-xl font-semibold">ตะกร้าสินค้า</h3>
+        <button id="closeCart" class="text-white/70 hover:text-white transition">ปิด</button>
+      </div>
+      <div id="cartList" class="flex-1 overflow-auto p-5 space-y-4"></div>
+      <div class="p-5 border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between text-white/80">
+          <span>รวมทั้งหมด</span>
+          <span id="cartTotal" class="text-lg font-semibold text-white">฿0</span>
+        </div>
+        <button id="checkoutBtn" class="w-full bg-green-500 hover:bg-green-600 active:bg-green-700 rounded-xl py-3 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+          ดำเนินการสั่งซื้อ
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 hidden z-50">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-lg mx-auto mt-20 glass rounded-2xl border border-white/10 p-6 md:p-7 slide-up">
+      <div class="flex items-start justify-between mb-4">
+        <div>
+          <h3 class="text-xl font-semibold">กรอกรายละเอียดสั่งซื้อ</h3>
+          <p class="text-white/70 text-sm">กรุณากรอกชื่อและเบอร์โทรให้ครบ</p>
+        </div>
+        <button id="closeCheckout" class="text-white/70 hover:text-white transition">ปิด</button>
+      </div>
+      <form id="checkoutForm" class="space-y-4">
+        <div>
+          <label class="block mb-1 text-white/80">ชื่อ-นามสกุล</label>
+          <input required id="buyerName" type="text" placeholder="เช่น กิตติคุณ ใจดี" class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-3 placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block mb-1 text-white/80">เบอร์โทร</label>
+          <input required id="buyerPhone" type="tel" inputmode="numeric" pattern="[0-9]{9,15}" placeholder="เช่น 0812345678" class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-3 placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <p class="text-xs text-white/60 mt-1">ใส่เฉพาะตัวเลข 9-15 หลัก</p>
+        </div>
+        <div>
+          <label class="block mb-2 text-white/80">ช่องทางการชำระเงิน </label>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div class="radio-card">
+              <input class="hidden peer" type="radio" name="pay" id="pay1" value="ธนาคาร" checked>
+              <label for="pay1" class="block rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 transition p-3 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">🏦</span>
+                  <div>
+                    <div class="font-semibold">ธนาคาร</div>
+                    <div class="text-xs text-white/60">ชำระผ่านบัญชี</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input class="hidden peer" type="radio" name="pay" id="pay2" value="คิวอาร์โค้ด">
+              <label for="pay2" class="block rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 transition p-3 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">🔳</span>
+                  <div>
+                    <div class="font-semibold">คิวอาร์โค้ด</div>
+                    <div class="text-xs text-white/60">สแกนจ่าย</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+            <div class="radio-card">
+              <input class="hidden peer" type="radio" name="pay" id="pay3" value="บัตรเครดิต">
+              <label for="pay3" class="block rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 transition p-3 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">💳</span>
+                  <div>
+                    <div class="font-semibold">บัตรเครดิต</div>
+                    <div class="text-xs text-white/60"> </div>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+          <p class="text-xs text-amber-300/90 mt-2"> </p>
+        </div>
+        <button id="placeOrderBtn" type="submit" class="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 rounded-xl py-3 font-semibold transition">
+          ยืนยันสั่งซื้อ
+        </button>
+      </form>
+      <div id="placing" class="hidden mt-4 flex items-center gap-3 text-white/80">
+        <span class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+        กำลังดำเนินการสั่งซื้อ กรุณารอสักครู่...
+      </div>
+    </div>
+  </div>
+
+  <!-- Signup Gate (Demo) -->
+  <div id="signupGate" class="fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/90 via-purple-950/85 to-slate-950/90"></div>
+    <div class="relative max-w-md mx-auto mt-24 glass rounded-2xl border border-white/10 p-6 md:p-7 slide-up">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-2xl font-bold">สมัครสมาชิกเพื่อเริ่มช้อป</h3>
+          <p class="text-white/70 mt-1">สมัครเสร็จแล้วเลือกสินค้าต่างๆได้เลย</p>
+        </div>
+      </div>
+      <form id="signupForm" class="mt-6 space-y-4">
+        <div>
+          <label class="block mb-1 text-white/80">ชื่อเล่นหรือชื่อที่ต้องการแสดง</label>
+          <input required id="displayName" type="text" placeholder="เช่น แฟนวินเทจ" class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-3 placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        </div>
+        <div>
+          <label class="block mb-1 text-white/80">อีเมล </label>
+          <input required id="email" type="email" placeholder="you@example.com" class="w-full rounded-xl bg-white/10 border border-white/15 px-4 py-3 placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+        </div>
+        <p class="text-xs text-amber-300/90"> </p>
+        <button type="submit" class="w-full bg-fuchsia-500 hover:bg-fuchsia-600 active:bg-fuchsia-700 rounded-xl py-3 font-semibold transition">
+          สมัครสมาชิก
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Welcome Toast -->
+  <div id="toast" class="hidden">
+    <div class="glass rounded-xl border border-white/10 px-4 py-3 shadow-lg slide-left">
+      <div class="flex items-start gap-3">
+        <div class="text-2xl">👋</div>
+        <div>
+          <div class="font-semibold">ยินดีต้อนรับ!</div>
+          <div id="toastMsg" class="text-white/80 text-sm">สมัครเสร็จแล้ว เลือกสินค้าต่างๆได้เลย</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Result Modal -->
+  <div id="orderResult" class="fixed inset-0 hidden z-50">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-md mx-auto mt-24 glass rounded-2xl border border-white/10 p-6 md:p-7 slide-up text-center">
+      <div class="text-4xl mb-3">📦</div>
+      <h3 class="text-2xl font-bold mb-1">สินค้าของคุณกำลังจัดส่ง</h3>
+      <p class="text-white/80">ขอบคุณสำหรับการสั่งซื้อ!</p>
+
+      <button id="closeResult" class="mt-6 bg-white/10 hover:bg-white/20 active:bg-white/25 rounded-xl px-5 py-2.5 border border-white/10">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 20 สินค้าพร้อม URL รูป (เดโม่จาก Unsplash)
+    // หมายเหตุ: ถ้ารูปโหลดไม่ได้ รูปจะถูกซ่อนอัตโนมัติ
+    const products = [
+      { id:'v1',  name:'Nike Air Retro 1',   price:1290, color:'#F43F5E', stock:50, img:'https://m.media-amazon.com/images/I/515KDpFd87L._AC_SY500_.jpg' },
+      { id:'v2',  name:'Nike Court Vision',  price:1590, color:'#22C55E', stock:31, img:'https://m.media-amazon.com/images/I/611IZl5672L._AC_SX569_.jpg' },
+      { id:'v3',  name:'Nike Air Max 97',     price:1390, color:'#3B82F6', stock:32, img:'https://m.media-amazon.com/images/I/71m6tU7tQML._AC_SX500_.jpg' },
+      { id:'v4',  name:'Nike Air Max 270',      price:1490, color:'#EAB308', stock:33, img:'https://m.media-amazon.com/images/I/61TpwR4jLIL._AC_SY500_.jpg' },
+      { id:'v5',  name:'Nike Dunk Low',     price:1790, color:'#A855F7', stock:23, img:'https://m.media-amazon.com/images/I/61J6jXUA7YL._AC_SY500_.jpg' },
+     { id:'v6',  name:'Nike Dunk High',      price:1690, color:'#06B6D4', stock:73, img:'https://m.media-amazon.com/images/I/71PJZWpNIaL._AC_SY500_.jpg' },
+     { id:'v7',  name:'Nike Blazer Mid',   price:1390, color:'#EF4444', stock:82, img:'https://m.media-amazon.com/images/I/61TjSX6z9lL._AC_SY500_.jpg' },
+     { id:'v8',  name:'Nike React Infinity Run',      price:1590, color:'#10B981', stock:22, img:'https://m.media-amazon.com/images/I/71sOTcIxNxL._AC_SX500_.jpg' },
+     { id:'v9',  name:'NIKE Men Running Shoes',     price:1290, color:'#8B5CF6', stock:24, img:'https://m.media-amazon.com/images/I/51lTHeCcEZL._AC_SY500_.jpg' },
+     { id:'v10', name:'Feethit Mens Non Slip Walking Sneakers',      price:1890, color:'#F59E0B', stock:26, img:'https://m.media-amazon.com/images/I/61vKE-TW2UL._AC_SY500_.jpg' },
+      
+		{ id:'v11', name:'Mens Slip On Walking Shoes',   price:1490, color:'#0EA5E9', stock:27, img:'https://m.media-amazon.com/images/I/61JvQzn1UxL._AC_SY500_.jpg' },
+      
+		{ id:'v12', name:'Men Casual Dress Shoes',     price:1290, color:'#14B8A6', stock:52, img:'https://m.media-amazon.com/images/I/61N-xhl5ObL._AC_SY575_.jpg' },
+      
+		{ id:'v13', name:'Skechers Men Summits High Range',     price:1690, color:'#DB2777', stock:25, img:'https://m.media-amazon.com/images/I/81I7yQPNyjL._AC_SX500_.jpg' },
+     
+		{ id:'v14', name:'Skechers Men Slip-ins Garza-Gervin',  price:1790, color:'#4F46E5', stock:52, img:'https://m.media-amazon.com/images/I/71t9ZaaefbL._AC_SX500_.jpg' },
+     
+		{ id:'v15', name:'Nike Men Air Monarch IV',     price:1590, color:'#84CC16', stock:27, img:'https://m.media-amazon.com/images/I/71Nb4CDV1xL._AC_SX569_.jpg' },
+    
+		{ id:'v16', name:'NORTIV 8 Men Comfortable Walking Shoes',   price:1490, color:'#F97316', stock:26, img:'https://m.media-amazon.com/images/I/71d1tWC2G+L._AC_SY500_.jpg' },
+     
+		{ id:'v17', name:'Adidas Men Lite Racer Adapt 4.0', price:1690, color:'#38BDF8', stock:22, img:'https://m.media-amazon.com/images/I/71AurC1v+5L._AC_SX500_.jpg' },
+      
+		{ id:'v18', name:'Puma Men Softride Enzo Evo',    price:1390, color:'#2DD4BF', stock:26, img:'https://m.media-amazon.com/images/I/71p83AzNT+L._AC_SX500_.jpg' },
+     
+		{ id:'v19', name:'ASICS Men Gel-Venture 8',    price:1890, color:'#D946EF', stock:25, img:'https://m.media-amazon.com/images/I/71hSiPKTBjL._AC_SX500_.jpg' },
+     
+		{ id:'v20', name:'New Balance Men 608 V5 Casual Comfort Cross Trainer',     price:1590, color:'#6366F1', stock:24, img:'https://m.media-amazon.com/images/I/61p6oqRqYQL._AC_SX500_.jpg' },
+    ];
+
+    const els = {
+      productGrid: document.getElementById('productGrid'),
+      cartBtn: document.getElementById('cartBtn'),
+      cartDrawer: document.getElementById('cartDrawer'),
+      closeCart: document.getElementById('closeCart'),
+      cartList: document.getElementById('cartList'),
+      cartCount: document.getElementById('cartCount'),
+      cartTotal: document.getElementById('cartTotal'),
+      checkoutBtn: document.getElementById('checkoutBtn'),
+      checkoutModal: document.getElementById('checkoutModal'),
+      closeCheckout: document.getElementById('closeCheckout'),
+      checkoutForm: document.getElementById('checkoutForm'),
+      placing: document.getElementById('placing'),
+      signupGate: document.getElementById('signupGate'),
+      signupForm: document.getElementById('signupForm'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      toast: document.getElementById('toast'),
+      toastMsg: document.getElementById('toastMsg'),
+      orderResult: document.getElementById('orderResult'),
+      closeResult: document.getElementById('closeResult'),
+    };
+
+    let cart = []; // {id, qty}
+    let user = null; // {name,email}
+
+    // Render products (ใช้ img แทน SVG)
+    function productImage(src, alt){
+      return `<img class="img-cover rounded-lg border border-white/10" src="${src}" alt="${alt}" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">`;
+    }
+    function productThumb(src, alt){
+      return `<img class="w-12 h-12 rounded-md border border-white/10 object-cover" src="${src}" alt="${alt}" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">`;
+    }
+
+    function renderProducts() {
+      els.productGrid.innerHTML = '';
+      products.forEach(p => {
+        const inCartQty = cart.find(c => c.id === p.id)?.qty || 0;
+        const canAdd = p.stock - inCartQty > 0;
+        const card = document.createElement('div');
+        card.className = "glass rounded-2xl border border-white/10 p-4 hover:border-white/20 transition flex flex-col";
+        card.innerHTML = `
+          <div class="mb-4">
+            ${productImage(p.img, p.name)}
+          </div>
+          <div class="flex-1">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="font-semibold text-lg">${p.name}</h3>
+              <span class="text-fuchsia-300 font-bold">฿${p.price.toLocaleString()}</span>
+            </div>
+            <div class="mt-1 text-white/70 text-sm">คงเหลือ: <span>${p.stock - inCartQty}</span> คู่</div>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+            <button data-id="${p.id}" class="addBtn w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 rounded-xl py-2.5 font-semibold transition ${canAdd ? '' : 'opacity-50 cursor-not-allowed'}" ${canAdd ? '' : 'disabled'}>
+              เพิ่มลงตะกร้า
+            </button>
+          </div>
+        `;
+        els.productGrid.appendChild(card);
+      });
+
+      // Bind add buttons
+      document.querySelectorAll('.addBtn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const p = products.find(x => x.id === id);
+          const current = cart.find(c => c.id === id)?.qty || 0;
+          if (p && current < p.stock) {
+            addToCart(id);
+          }
+        });
+      });
+    }
+
+    // Cart logic
+    function addToCart(id) {
+      const idx = cart.findIndex(c => c.id === id);
+      if (idx >= 0) cart[idx].qty += 1;
+      else cart.push({ id, qty: 1 });
+      updateCartUI();
+      renderProducts();
+    }
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      updateCartUI();
+      renderProducts();
+    }
+    function changeQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      const prod = products.find(p => p.id === id);
+      if (!item || !prod) return;
+      const next = item.qty + delta;
+      if (next <= 0) return removeFromCart(id);
+      if (next > prod.stock) return;
+      item.qty = next;
+      updateCartUI();
+      renderProducts();
+    }
+    function updateCartUI() {
+      const count = cart.reduce((a,c)=>a+c.qty,0);
+      els.cartCount.textContent = count;
+      const items = cart.map(c => {
+        const p = products.find(x => x.id === c.id);
+        return { ...p, qty: c.qty, amount: p.price * c.qty };
+      });
+      const total = items.reduce((a,i)=>a+i.amount,0);
+      els.cartTotal.textContent = '฿' + total.toLocaleString();
+
+      els.cartList.innerHTML = '';
+      if (items.length === 0) {
+        els.cartList.innerHTML = `<div class="text-white/60 text-center py-10">ตะกร้าว่างเปล่า</div>`;
+      } else {
+        items.forEach(i => {
+          const row = document.createElement('div');
+          row.className = "flex items-center gap-3 border border-white/10 rounded-xl p-3";
+          row.innerHTML = `
+            <div class="w-14 h-14 rounded-lg bg-white/5 border border-white/10 grid place-items-center overflow-hidden">
+              ${productThumb(i.img, i.name)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-3">
+                <div class="font-semibold truncate">${i.name}</div>
+                <div class="text-fuchsia-300 font-bold">฿${i.price.toLocaleString()}</div>
+              </div>
+              <div class="mt-1 flex items-center justify-between">
+                <div class="text-white/60 text-sm">เหลือ: ${i.stock - i.qty}</div>
+                <div class="flex items-center gap-2">
+                  <button class="qtyBtn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20" data-id="${i.id}" data-d="-1">-</button>
+                  <span class="min-w-[2ch] text-center">${i.qty}</span>
+                  <button class="qtyBtn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20" data-id="${i.id}" data-d="1">+</button>
+                </div>
+              </div>
+            </div>
+            <button class="removeBtn text-white/70 hover:text-white" data-id="${i.id}">ลบ</button>
+          `;
+          els.cartList.appendChild(row);
+        });
+      }
+      els.checkoutBtn.disabled = items.length === 0;
+      document.querySelectorAll('.qtyBtn').forEach(b=>{
+        b.onclick = ()=> changeQty(b.dataset.id, parseInt(b.dataset.d,10));
+      });
+      document.querySelectorAll('.removeBtn').forEach(b=>{
+        b.onclick = ()=> removeFromCart(b.dataset.id);
+      });
+    }
+
+    // Drawer controls
+    function openCart(){ els.cartDrawer.style.transform = 'translateX(0)'; }
+    function closeCart(){ els.cartDrawer.style.transform = 'translateX(100%)'; }
+    els.cartBtn.onclick = openCart;
+    els.closeCart.onclick = closeCart;
+
+    // Checkout flow
+    els.checkoutBtn.onclick = () => {
+      if (!user) {
+        showToast("กรุณาสมัครสมาชิกก่อนสั่งซื้อ");
+        closeCart();
+        openSignup();
+        return;
+      }
+      openCheckout();
+    };
+    function openCheckout(){
+      els.checkoutModal.classList.remove('hidden');
+    }
+    function closeCheckout(){
+      els.checkoutModal.classList.add('hidden');
+    }
+    els.closeCheckout.onclick = closeCheckout;
+
+    els.checkoutForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('buyerName').value.trim();
+      const phone = document.getElementById('buyerPhone').value.trim();
+      if (!name || !phone) return;
+      els.placing.classList.remove('hidden');
+      setTimeout(()=>{
+        cart.forEach(c=>{
+          const p = products.find(x=>x.id===c.id);
+          if (p) p.stock = Math.max(0, p.stock - c.qty);
+        });
+        cart = [];
+        updateCartUI();
+        renderProducts();
+        els.placing.classList.add('hidden');
+        closeCheckout();
+        closeCart();
+        openOrderResult();
+      }, 1400);
+    });
+
+    function openOrderResult(){
+      els.orderResult.classList.remove('hidden');
+    }
+    els.closeResult.onclick = ()=> els.orderResult.classList.add('hidden');
+
+    // Signup gate 
+    function openSignup(){ els.signupGate.classList.remove('hidden'); }
+    function closeSignup(){ els.signupGate.classList.add('hidden'); }
+    els.signupForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const displayName = document.getElementById('displayName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      if (!displayName || !email) return;
+      user = { name: displayName, email };
+      closeSignup();
+      els.logoutBtn.classList.remove('hidden');
+      showToast(`ยินดีต้อนรับ ${displayName}! เลือกสินค้าต่างๆได้เลย`);
+    });
+
+    // Logout
+    els.logoutBtn.onclick = ()=>{
+      user = null;
+      cart = [];
+      updateCartUI();
+      openSignup();
+      showToast("ออกจากระบบเรียบร้อย");
+    };
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg){
+      els.toastMsg.textContent = msg;
+      els.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> els.toast.classList.add('hidden'), 3000);
+    }
+
+    // Init
+    function init(){
+      renderProducts();
+      updateCartUI();
+      openSignup(); // ต้องสมัครก่อนใช้งาน
+    }
+    init();
+
+  
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97273e7927a0a1ba',t:'MTc1NTc0OTA0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
